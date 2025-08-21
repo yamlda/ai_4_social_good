@@ -1,0 +1,293 @@
+import React, { useState } from 'react';
+import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, Legend } from 'recharts';
+import { CircleCheck, Ban, AlertTriangle, MapPin, BarChart2, TrendingUp, Search } from 'lucide-react';
+
+// Card component for displaying key metrics
+const Card = ({ title, value, icon, className = '' }) => (
+  <div className={`p-6 rounded-2xl shadow-lg bg-white border border-gray-200 flex flex-col items-center justify-center text-center ${className}`}>
+    <div className="text-4xl text-blue-600 mb-2">{icon}</div>
+    <h3 className="text-lg font-medium text-gray-700">{title}</h3>
+    <p className="text-3xl font-bold text-gray-900 mt-1">{value}</p>
+  </div>
+);
+
+// Component for displaying risk level with a colored dot
+const RiskLevelBar = ({ label, count, color }) => (
+  <div className="flex items-center space-x-2">
+    <div className="w-4 h-4 rounded-full" style={{ backgroundColor: color }}></div>
+    <p className="text-sm text-gray-600">{label}</p>
+    <p className="text-sm font-semibold text-gray-800">{count}</p>
+  </div>
+);
+
+// Dummy data for the dashboard
+const projectData = [
+  { name: 'โครงการ A', risk: 'ต่ำ' },
+  { name: 'โครงการ B', risk: 'ปานกลาง' },
+  { name: 'โครงการ C', risk: 'ต่ำ' },
+  { name: 'โครงการ D', risk: 'รุนแรงมาก' },
+  { name: 'โครงการ E', risk: 'ปานกลาง' },
+  { name: 'โครงการ F', risk: 'ต่ำ' },
+  { name: 'โครงการ G', risk: 'มีนัยสำคัญ' },
+  { name: 'โครงการ H', risk: 'ต่ำ' },
+  { name: 'โครงการ I', risk: 'รุนแรงมาก' },
+  { name: 'โครงการ J', risk: 'ต่ำ' },
+  { name: 'โครงการ K', risk: 'มีนัยสำคัญ' },
+  { name: 'โครงการ L', risk: 'ปานกลาง' },
+];
+
+const riskMap = {
+  'ต่ำ': { count: 0, color: '#34d399' }, // green-400
+  'ปานกลาง': { count: 0, color: '#fcd34d' }, // amber-300
+  'มีนัยสำคัญ': { count: 0, color: '#fb923c' }, // orange-400
+  'รุนแรงมาก': { count: 0, color: '#ef4444' }, // red-500
+};
+
+projectData.forEach(p => {
+  if (riskMap[p.risk]) {
+    riskMap[p.risk].count++;
+  }
+});
+
+const barData = Object.keys(riskMap).map(key => ({
+  name: key,
+  จำนวนโครงการ: riskMap[key].count,
+  fill: riskMap[key].color, // Use the correct fill color from the map
+}));
+
+// Dummy data for the line chart (property value over years)
+const valueData = [
+  { name: '2019', 'มูลค่าอสังหาฯ': 12000000, 'มูลค่าที่คาดการณ์': 15000000 },
+  { name: '2020', 'มูลค่าอสังหาฯ': 11500000, 'มูลค่าที่คาดการณ์': 16000000 },
+  { name: '2021', 'มูลค่าอสังหาฯ': 10000000, 'มูลค่าที่คาดการณ์': 17500000 },
+  { name: '2022', 'มูลค่าอสังหาฯ': 9500000, 'มูลค่าที่คาดการณ์': 18000000 },
+  { name: '2023', 'มูลค่าอสังหาฯ': 9000000, 'มูลค่าที่คาดการณ์': 19000000 },
+  { name: '2024', 'มูลค่าอสังหาฯ': 8800000, 'มูลค่าที่คาดการณ์': 19500000 },
+];
+
+// Dummy data for the risk map
+const riskMapData = [
+  { id: 'zone-1', name: 'โซน A', risk: 'ต่ำ', color: '#34d399' },
+  { id: 'zone-2', name: 'โซน B', risk: 'รุนแรงมาก', color: '#ef4444' },
+  { id: 'zone-3', name: 'โซน C', risk: 'ปานกลาง', color: '#fcd34d' },
+  { id: 'zone-4', name: 'โซน D', risk: 'ต่ำ', color: '#34d399' },
+  { id: 'zone-5', name: 'โซน E', risk: 'มีนัยสำคัญ', color: '#fb923c' },
+];
+
+const App = () => {
+  const [searchTerm, setSearchTerm] = useState('');
+  const [selectedRisk, setSelectedRisk] = useState('ทั้งหมด');
+
+  const filteredProjects = projectData.filter(project => {
+    const matchesSearch = project.name.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesRisk = selectedRisk === 'ทั้งหมด' || project.risk === selectedRisk;
+    return matchesSearch && matchesRisk;
+  });
+
+  return (
+    <div className="min-h-screen bg-gray-50 font-inter text-gray-800 p-8">
+      <header className="mb-10 text-center">
+        <h1 className="text-4xl md:text-5xl font-extrabold text-blue-900 drop-shadow-md">
+          แดชบอร์ดประเมินความเสี่ยงจากน้ำท่วม
+        </h1>
+        <p className="mt-2 text-lg text-gray-600">
+          ข้อมูลเชิงลึกสำหรับการตัดสินใจลงทุนในโครงการอสังหาริมทรัพย์
+        </p>
+      </header>
+      
+      <main className="container mx-auto">
+        <section className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+          <Card 
+            title="โครงการทั้งหมด" 
+            value={projectData.length} 
+            icon={<MapPin />}
+            className="col-span-1"
+          />
+          <Card 
+            title="ระดับความเสี่ยงสูงสุด" 
+            value="รุนแรงมาก" 
+            icon={<AlertTriangle />}
+            className="col-span-1 bg-red-50 text-red-700 border-red-300"
+          />
+          <Card 
+            title="โครงการในพื้นที่ปลอดภัย" 
+            value={riskMap['ต่ำ'].count} 
+            icon={<CircleCheck />}
+            className="col-span-1 bg-green-50 text-green-700 border-green-300"
+          />
+          <Card 
+            title="โครงการที่ต้องระวัง" 
+            value={riskMap['รุนแรงมาก'].count + riskMap['มีนัยสำคัญ'].count} 
+            icon={<Ban />}
+            className="col-span-1 bg-orange-50 text-orange-700 border-orange-300"
+          />
+        </section>
+
+        <section className="grid lg:grid-cols-2 gap-8 mb-10">
+          <div className="bg-white p-6 rounded-2xl shadow-lg border border-gray-200">
+            <h2 className="text-xl font-semibold mb-4 text-gray-800 flex items-center">
+              <BarChart2 className="mr-2 text-blue-500" />
+              การกระจายความเสี่ยงของโครงการ
+            </h2>
+            <div className="h-80">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={barData} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="name" />
+                  <YAxis />
+                  <Tooltip />
+                  <Legend />
+                  <Bar dataKey="จำนวนโครงการ" fill={(entry) => entry.fill} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+          <div className="bg-white p-6 rounded-2xl shadow-lg border border-gray-200">
+            <h2 className="text-xl font-semibold mb-4 text-gray-800 flex items-center">
+              <TrendingUp className="mr-2 text-blue-500" />
+              มูลค่าอสังหาฯ ในพื้นที่เสี่ยง (สมมติ)
+            </h2>
+            <div className="h-80">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={valueData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="name" />
+                  <YAxis />
+                  <Tooltip formatter={(value) => `${value.toLocaleString()} บาท`} />
+                  <Legend />
+                  <Area type="monotone" dataKey="มูลค่าที่คาดการณ์" stroke="#8884d8" fillOpacity={1} fill="url(#colorExpected)" />
+                  <Area type="monotone" dataKey="มูลค่าอสังหาฯ" stroke="#82ca9d" fillOpacity={1} fill="url(#colorActual)" />
+                  <defs>
+                    <linearGradient id="colorExpected" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#8884d8" stopOpacity={0.8}/>
+                      <stop offset="95%" stopColor="#8884d8" stopOpacity={0}/>
+                    </linearGradient>
+                    <linearGradient id="colorActual" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#82ca9d" stopOpacity={0.8}/>
+                      <stop offset="95%" stopColor="#82ca9d" stopOpacity={0}/>
+                    </linearGradient>
+                  </defs>
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+            <p className="text-xs text-gray-500 mt-2">
+              กราฟแสดงให้เห็นมูลค่าอสังหาฯ ที่ลดลงเมื่อเทียบกับมูลค่าที่คาดการณ์ในพื้นที่เสี่ยง (ข้อมูลสมมติ)
+            </p>
+          </div>
+        </section>
+
+        <section className="bg-white p-6 rounded-2xl shadow-lg border border-gray-200 mb-10">
+          <h2 className="text-xl font-semibold mb-4 text-gray-800">แผนที่ความเสี่ยงจากน้ำท่วม</h2>
+          <div className="flex flex-col md:flex-row gap-8">
+            <div className="flex-1 rounded-xl overflow-hidden bg-gray-100 border border-gray-300 flex items-center justify-center p-4 min-h-[400px]">
+              {/* Simple simulated map */}
+              <div className="relative w-full h-full max-w-2xl aspect-video rounded-xl overflow-hidden shadow-inner">
+                {/* Simulated map background with a simple gradient */}
+                <div className="absolute inset-0 bg-gradient-to-br from-blue-100 to-sky-200"></div>
+
+                {/* Simulated flood zones */}
+                {riskMapData.map(zone => (
+                  <div
+                    key={zone.id}
+                    className="absolute rounded-full opacity-60 transition-all duration-300 ease-in-out"
+                    style={{
+                      top: `${Math.random() * 80}%`,
+                      left: `${Math.random() * 80}%`,
+                      width: `${40 + Math.random() * 30}%`,
+                      height: `${40 + Math.random() * 30}%`,
+                      backgroundColor: zone.color,
+                      filter: 'blur(20px)',
+                      transform: `translate(-50%, -50%)`,
+                    }}
+                  ></div>
+                ))}
+              </div>
+            </div>
+            <div className="md:w-1/4">
+              <h3 className="text-lg font-medium text-gray-700 mb-2">ระดับความเสี่ยง</h3>
+              <div className="space-y-2">
+                <RiskLevelBar label="รุนแรงมาก" count={riskMap['รุนแรงมาก'].count} color={riskMap['รุนแรงมาก'].color} />
+                <RiskLevelBar label="มีนัยสำคัญ" count={riskMap['มีนัยสำคัญ'].count} color={riskMap['มีนัยสำคัญ'].color} />
+                <RiskLevelBar label="ปานกลาง" count={riskMap['ปานกลาง'].count} color={riskMap['ปานกลาง'].color} />
+                <RiskLevelBar label="ต่ำ" count={riskMap['ต่ำ'].count} color={riskMap['ต่ำ'].color} />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-white p-6 rounded-2xl shadow-lg border border-gray-200">
+          <h2 className="text-xl font-semibold mb-4 text-gray-800 flex items-center">
+            <MapPin className="mr-2 text-blue-500" />
+            รายการโครงการทั้งหมด ({filteredProjects.length})
+          </h2>
+          
+          <div className="flex flex-col md:flex-row gap-4 mb-6">
+            <div className="relative w-full md:w-1/2">
+              <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-gray-400">
+                <Search className="w-5 h-5" />
+              </div>
+              <input
+                type="text"
+                placeholder="ค้นหาโครงการ..."
+                className="w-full pl-10 pr-4 py-2 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+            </div>
+            <div className="w-full md:w-1/2">
+              <select
+                className="w-full px-4 py-2 rounded-xl border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                value={selectedRisk}
+                onChange={(e) => setSelectedRisk(e.target.value)}
+              >
+                <option value="ทั้งหมด">ระดับความเสี่ยงทั้งหมด</option>
+                <option value="ต่ำ">ต่ำ</option>
+                <option value="ปานกลาง">ปานกลาง</option>
+                <option value="มีนัยสำคัญ">มีนัยสำคัญ</option>
+                <option value="รุนแรงมาก">รุนแรงมาก</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left table-auto border-collapse">
+              <thead className="text-gray-500 uppercase bg-gray-50 text-sm">
+                <tr>
+                  <th scope="col" className="px-6 py-3">ชื่อโครงการ</th>
+                  <th scope="col" className="px-6 py-3">ระดับความเสี่ยง</th>
+                </tr>
+              </thead>
+              <tbody className="bg-white divide-y divide-gray-200">
+                {filteredProjects.length > 0 ? (
+                  filteredProjects.map((project, index) => (
+                    <tr key={index} className="hover:bg-gray-50">
+                      <td className="px-6 py-4 whitespace-nowrap text-gray-900">{project.name}</td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <span className="inline-flex px-3 py-1 text-sm font-semibold rounded-full" 
+                              style={{ 
+                                backgroundColor: riskMap[project.risk].color, 
+                                color: '#FFFFFF', // White text for better contrast on colored backgrounds
+                                textShadow: '0 1px 2px rgba(0,0,0,0.1)' 
+                              }}>
+                          {project.risk}
+                        </span>
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan="2" className="text-center px-6 py-4 text-gray-500">
+                      ไม่พบโครงการที่ตรงกับเงื่อนไข
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  );
+};
+
+export default App;
